@@ -116,7 +116,7 @@ function cuidar(q){const i=f(q),c=[i,q<0?0:(q+1)%N,q<=0?(q<0?N-1:PORTADA):q-1];f
 const vids=new Map();
 function video(i){ // prepara el video y arranca desde el principio; mientras carga se ve su primer cuadro
   if(i<0||!FOTOS[i].v||quieto.matches)return; let o=vids.get(i);
-  if(!o){const v=document.createElement('video');Object.assign(v,{muted:true,loop:true,playsInline:true,preload:'auto',src:`videos/${base(i)}.mp4`});vids.set(i,o={v,t:null,nuevo:false,w:0});
+  if(!o){const v=document.createElement('video');Object.assign(v,{muted:true,loop:FOTOS[i].id!=='guayacan-video',playsInline:true,preload:'auto',src:`videos/${base(i)}.mp4`});vids.set(i,o={v,t:null,nuevo:false,w:0});
     if(v.requestVideoFrameCallback){const c=()=>{o.nuevo=true;v.requestVideoFrameCallback(c);};v.requestVideoFrameCallback(c);}else v.addEventListener('timeupdate',()=>o.nuevo=true);}
   return o;
 }
@@ -127,7 +127,7 @@ function cuadro(i){ // la textura del momento: el cuadro del video si ya hay, o 
     ligar(5,o.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,v);gl.generateMipmap(gl.TEXTURE_2D);}
   return o.t||tex.get(f(i))?.t||negro;
 }
-function animar(){for(const [i,o] of vids){const va=!pausa&&!document.hidden&&!document.querySelector('dialog[open]')&&(i===act||(pasa&&i===ant)); if(va&&o.v.paused)o.v.play().catch(()=>{});else if(!va&&!o.v.paused)o.v.pause();}}
+function animar(){for(const [i,o] of vids){const va=!pausa&&!document.hidden&&!document.querySelector('dialog[open]')&&(i===act||(pasa&&i===ant)); if(va&&o.v.paused&&!o.v.ended)o.v.play().catch(()=>{});else if(!va&&!o.v.paused)o.v.pause();}}
 
 /* ---------- títulos ---------- */
 const tit=new Map(), cv=document.createElement('canvas'), cx=cv.getContext('2d');
